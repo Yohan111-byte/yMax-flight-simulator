@@ -1,0 +1,461 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', 'Chakra Petch', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    /* yMax Architectural Mist-Grey / White / Charcoal / Sky-Blue Light Tokens */
+    --ymx-canvas: #d9dfe5;
+    --ymx-surface: #f7f9fb;
+    --ymx-surface-alt: #edf1f4;
+    --ymx-well: #e3e9ee;
+    --ymx-border: #b8c3cd;
+    --ymx-ink: #1e242a;
+    --ymx-ink-muted: #53606c;
+    --ymx-primary: #222930;
+    --ymx-primary-hover: #3b82b6;
+    --ymx-primary-ink: #ffffff;
+    --ymx-accent: #3b82b6;
+    --ymx-accent-soft: #e2edf6;
+    --ymx-accent-ink: #1c4c70;
+
+    /* Legacy variable aliases synced to new tokens */
+    --m3-surface: var(--ymx-canvas);
+    --m3-surface-container: var(--ymx-surface);
+    --m3-surface-container-high: var(--ymx-well);
+    --m3-on-surface: var(--ymx-ink);
+    --m3-on-surface-variant: var(--ymx-ink-muted);
+    --m3-outline: var(--ymx-border);
+    --m3-primary: var(--ymx-accent);
+    --m3-on-primary: #ffffff;
+    --m3-primary-container: var(--ymx-accent-soft);
+    --m3-on-primary-container: var(--ymx-accent-ink);
+  }
+
+  .dark {
+    /* yMax Architectural Slate / Steel / Sky-Blue Dark Tokens */
+    --ymx-canvas: #0d131a;
+    --ymx-surface: #141c26;
+    --ymx-surface-alt: #101720;
+    --ymx-well: #1b2532;
+    --ymx-border: #273342;
+    --ymx-ink: #eff3f7;
+    --ymx-ink-muted: #8f9eae;
+    --ymx-primary: #4e93c9;
+    --ymx-primary-hover: #64a6da;
+    --ymx-primary-ink: #08131e;
+    --ymx-accent: #5fa4dc;
+    --ymx-accent-soft: #172d42;
+    --ymx-accent-ink: #cfe6f8;
+
+    --m3-surface: var(--ymx-canvas);
+    --m3-surface-container: var(--ymx-surface);
+    --m3-surface-container-high: var(--ymx-well);
+    --m3-on-surface: var(--ymx-ink);
+    --m3-on-surface-variant: var(--ymx-ink-muted);
+    --m3-outline: var(--ymx-border);
+    --m3-primary: var(--ymx-accent);
+    --m3-on-primary: var(--ymx-primary-ink);
+    --m3-primary-container: var(--ymx-accent-soft);
+    --m3-on-primary-container: var(--ymx-accent-ink);
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: var(--ymx-canvas);
+    color: var(--ymx-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  select,
+  input {
+    font-family: inherit;
+  }
+
+  button {
+    transition-property: background-color, border-color, color, opacity;
+    transition-duration: 140ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   yMax Architectural Component Primitives (used across every screen & modal)
+   ============================================================================ */
+.ymx-card {
+  background-color: var(--ymx-surface);
+  color: var(--ymx-ink);
+  border: 1px solid var(--ymx-border);
+  border-radius: 8px;
+}
+
+.ymx-well {
+  background-color: var(--ymx-well);
+  color: var(--ymx-ink);
+  border: 1px solid var(--ymx-border);
+  border-radius: 6px;
+}
+
+.ymx-input {
+  background-color: var(--ymx-surface);
+  color: var(--ymx-ink);
+  border: 1px solid var(--ymx-border);
+  border-radius: 6px;
+  outline: none;
+}
+
+.ymx-input::placeholder {
+  color: var(--ymx-ink-muted);
+}
+
+.ymx-input:focus {
+  border-color: var(--ymx-accent);
+}
+
+.ymx-btn-primary {
+  background-color: var(--ymx-primary);
+  color: var(--ymx-primary-ink);
+  border: 1px solid var(--ymx-primary);
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ymx-btn-primary:hover:not(:disabled) {
+  background-color: var(--ymx-primary-hover);
+  border-color: var(--ymx-primary-hover);
+  color: #ffffff;
+}
+
+.ymx-btn-accent {
+  background-color: var(--ymx-accent);
+  color: #ffffff;
+  border: 1px solid var(--ymx-accent);
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ymx-btn-accent:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.ymx-btn-secondary {
+  background-color: var(--ymx-surface);
+  color: var(--ymx-ink);
+  border: 1px solid var(--ymx-border);
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ymx-btn-secondary:hover:not(:disabled) {
+  border-color: var(--ymx-accent);
+  color: var(--ymx-accent);
+}
+
+.ymx-btn-ghost {
+  background-color: transparent;
+  color: var(--ymx-ink-muted);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ymx-btn-ghost:hover:not(:disabled) {
+  background-color: var(--ymx-well);
+  color: var(--ymx-ink);
+}
+
+.ymx-btn-danger {
+  background-color: transparent;
+  color: #b4233c;
+  border: 1px solid #dca6b0;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dark .ymx-btn-danger {
+  color: #fb7185;
+  border-color: #7f293b;
+}
+
+.ymx-btn-danger:hover:not(:disabled) {
+  background-color: #b4233c;
+  border-color: #b4233c;
+  color: #ffffff;
+}
+
+.m3-card {
+  background-color: var(--ymx-surface);
+  color: var(--ymx-ink);
+  border: 1px solid var(--ymx-border);
+}
+
+/* ============================================================================
+   Flight Deck & Cockpit Architectural Surfaces (No backdrop blur over WebGL)
+   ============================================================================ */
+.cockpit-panel {
+  background: rgba(17, 24, 33, 0.95);
+  border: 1px solid #2d3a49;
+  color: #eff3f7;
+  box-shadow: 0 6px 18px -8px rgba(4, 8, 16, 0.65);
+}
+
+.cockpit-popover {
+  background: #131b25;
+  border: 1px solid #324152;
+  color: #eff3f7;
+  box-shadow: 0 18px 34px -10px rgba(2, 6, 14, 0.8);
+}
+
+.cockpit-bezel {
+  background: #0e151d;
+  border: 1px solid #293544;
+}
+
+/* Clean Architectural Light Mode for Flight Deck & Sub-Panels */
+html:not(.dark) .cockpit-panel {
+  background: rgba(246, 248, 250, 0.96);
+  border: 1px solid #b8c3cd;
+  color: #1e242a;
+  box-shadow: 0 6px 16px -8px rgba(20, 30, 42, 0.16);
+}
+
+html:not(.dark) .cockpit-popover {
+  background: #f9fbfc;
+  border: 1px solid #b8c3cd;
+  color: #1e242a;
+  box-shadow: 0 16px 32px -10px rgba(20, 30, 42, 0.22);
+}
+
+html:not(.dark) .cockpit-bezel {
+  background: #e5ebf0;
+  border: 1px solid #b8c3cd;
+  color: #1e242a;
+}
+
+/* Crisp Architectural Surface Pairing inside Light Mode Flight Overlays */
+html:not(.dark) .ymax-light-surface,
+html:not(.dark) .cockpit-panel,
+html:not(.dark) .cockpit-popover {
+  color: #1e242a;
+}
+
+html:not(.dark) .ymax-light-surface .bg-slate-950,
+html:not(.dark) .ymax-light-surface .bg-slate-950\/95,
+html:not(.dark) .ymax-light-surface .bg-slate-950\/92,
+html:not(.dark) .ymax-light-surface .bg-slate-950\/90,
+html:not(.dark) .ymax-light-surface .bg-slate-950\/80,
+html:not(.dark) .ymax-light-surface .bg-slate-950\/75,
+html:not(.dark) .ymax-light-surface .bg-slate-950\/70,
+html:not(.dark) .ymax-light-surface .bg-\[\#0c1524\],
+html:not(.dark) .ymax-light-surface .bg-\[\#0b0f19\],
+html:not(.dark) .cockpit-panel .bg-slate-950,
+html:not(.dark) .cockpit-panel .bg-slate-950\/80,
+html:not(.dark) .cockpit-popover .bg-slate-950,
+html:not(.dark) .cockpit-popover .bg-slate-950\/80 {
+  background-color: #eaedf0 !important;
+}
+
+html:not(.dark) .ymax-light-surface .bg-slate-900,
+html:not(.dark) .ymax-light-surface .bg-slate-900\/95,
+html:not(.dark) .ymax-light-surface .bg-slate-900\/90,
+html:not(.dark) .ymax-light-surface .bg-slate-900\/80,
+html:not(.dark) .ymax-light-surface .bg-slate-900\/75,
+html:not(.dark) .ymax-light-surface .bg-slate-900\/70,
+html:not(.dark) .ymax-light-surface .bg-slate-900\/60,
+html:not(.dark) .cockpit-panel .bg-slate-900,
+html:not(.dark) .cockpit-panel .bg-slate-900\/90,
+html:not(.dark) .cockpit-panel .bg-slate-900\/80,
+html:not(.dark) .cockpit-panel .bg-slate-900\/75,
+html:not(.dark) .cockpit-popover .bg-slate-900,
+html:not(.dark) .cockpit-popover .bg-slate-900\/90,
+html:not(.dark) .cockpit-popover .bg-slate-900\/75 {
+  background-color: #f8fafb !important;
+}
+
+html:not(.dark) .ymax-light-surface .bg-slate-800,
+html:not(.dark) .ymax-light-surface .bg-slate-800\/90,
+html:not(.dark) .ymax-light-surface .bg-slate-800\/80,
+html:not(.dark) .ymax-light-surface .bg-slate-800\/70,
+html:not(.dark) .ymax-light-surface .bg-slate-800\/60,
+html:not(.dark) .cockpit-panel .bg-slate-800,
+html:not(.dark) .cockpit-panel .bg-slate-800\/80,
+html:not(.dark) .cockpit-popover .bg-slate-800 {
+  background-color: #e3e8ed !important;
+}
+
+html:not(.dark) .ymax-light-surface .border-slate-800,
+html:not(.dark) .ymax-light-surface .border-slate-800\/90,
+html:not(.dark) .ymax-light-surface .border-slate-800\/80,
+html:not(.dark) .ymax-light-surface .border-slate-700,
+html:not(.dark) .ymax-light-surface .border-slate-700\/80,
+html:not(.dark) .cockpit-panel .border-slate-800,
+html:not(.dark) .cockpit-panel .border-slate-700,
+html:not(.dark) .cockpit-panel .border-slate-700\/80,
+html:not(.dark) .cockpit-popover .border-slate-800,
+html:not(.dark) .cockpit-popover .border-slate-700 {
+  border-color: #b8c3cd !important;
+}
+
+html:not(.dark) .ymax-light-surface .divide-slate-800\/90 > :not(:first-child) {
+  border-color: #c8d1d9 !important;
+}
+
+html:not(.dark) .ymax-light-surface .text-white:not([class*='bg-[#222930]']):not([class*='bg-[#2f363e]']):not([class*='bg-[#3b82b6]']):not([class*='bg-[#0e6f54]']):not([class*='bg-[#9a5708]']):not([class*='bg-[#b4233c]']):not([class*='bg-sky-6']):not([class*='bg-emerald-6']):not([class*='bg-rose-6']):not([class*='bg-red-6']):not([class*='bg-blue-6']):not([class*='bg-amber-6']):not([class*='bg-indigo-6']),
+html:not(.dark) .cockpit-panel .text-white:not([class*='bg-[#222930]']):not([class*='bg-[#3b82b6]']):not([class*='bg-sky-6']):not([class*='bg-emerald-6']):not([class*='bg-rose-6']):not([class*='bg-red-6']),
+html:not(.dark) .cockpit-popover .text-white:not([class*='bg-[#222930]']):not([class*='bg-[#3b82b6]']):not([class*='bg-sky-6']):not([class*='bg-emerald-6']):not([class*='bg-rose-6']):not([class*='bg-red-6']) {
+  color: #1e242a !important;
+}
+
+html:not(.dark) .ymax-light-surface .text-slate-100,
+html:not(.dark) .ymax-light-surface .text-slate-200,
+html:not(.dark) .cockpit-panel .text-slate-100,
+html:not(.dark) .cockpit-panel .text-slate-200,
+html:not(.dark) .cockpit-popover .text-slate-100,
+html:not(.dark) .cockpit-popover .text-slate-200 {
+  color: #1e242a !important;
+}
+
+html:not(.dark) .ymax-light-surface .text-slate-300,
+html:not(.dark) .cockpit-panel .text-slate-300,
+html:not(.dark) .cockpit-popover .text-slate-300 {
+  color: #3d4854 !important;
+}
+
+html:not(.dark) .ymax-light-surface .text-slate-400,
+html:not(.dark) .cockpit-panel .text-slate-400,
+html:not(.dark) .cockpit-popover .text-slate-400 {
+  color: #54616e !important;
+}
+
+html:not(.dark) .ymax-light-surface .text-sky-300,
+html:not(.dark) .ymax-light-surface .text-sky-400,
+html:not(.dark) .cockpit-panel .text-sky-300,
+html:not(.dark) .cockpit-popover .text-sky-300 {
+  color: #256494 !important;
+}
+
+html:not(.dark) .ymax-light-surface .text-emerald-300,
+html:not(.dark) .ymax-light-surface .text-emerald-400,
+html:not(.dark) .cockpit-panel .text-emerald-300,
+html:not(.dark) .cockpit-popover .text-emerald-300 {
+  color: #0e6f54 !important;
+}
+
+html:not(.dark) .ymax-light-surface .text-amber-200,
+html:not(.dark) .ymax-light-surface .text-amber-300,
+html:not(.dark) .cockpit-panel .text-amber-300,
+html:not(.dark) .cockpit-popover .text-amber-300 {
+  color: #8f4f06 !important;
+}
+
+/* Optional UI Styles */
+[data-ui-theme='liquid-glass'] .cockpit-panel {
+  background: rgba(16, 24, 34, 0.88);
+  border: 1px solid #35475b;
+}
+
+html:not(.dark)[data-ui-theme='liquid-glass'] .cockpit-panel {
+  background: rgba(247, 249, 251, 0.94);
+  border: 1px solid #b4c0ca;
+}
+
+[data-ui-style='old'] .cockpit-panel,
+[data-ui-style='old'] .cockpit-popover {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+/* Architectural precision range sliders */
+input[type='range'].sim-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(110, 126, 142, 0.3);
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].sim-slider:focus-visible {
+  outline: 2px solid var(--ymx-accent);
+  outline-offset: 3px;
+}
+
+input[type='range'].sim-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--ymx-accent);
+  border: 1px solid #d7e8f6;
+  cursor: pointer;
+}
+
+input[type='range'].sim-slider::-moz-range-thumb {
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--ymx-accent);
+  border: 1px solid #d7e8f6;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.ymax-fast-mode *,
+.ymax-fast-mode *::before,
+.ymax-fast-mode *::after,
+.ymax-low-graphics *,
+.ymax-low-graphics *::before,
+.ymax-low-graphics *::after {
+  animation: none !important;
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+.ymax-fast-mode .cockpit-panel,
+.ymax-fast-mode .cockpit-popover,
+.ymax-fast-mode .cockpit-bezel,
+.ymax-low-graphics .cockpit-panel,
+.ymax-low-graphics .cockpit-popover,
+.ymax-low-graphics .cockpit-bezel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "WFS Gen2",
+  "description": "World Flight Simulator – Next Generation: A 3D worldwide flight simulator featuring the Boeing 737-800, realistic aerodynamic flight physics, real-world satellite terrain streaming, global airports, interactive glass cockpit, weather, and flight planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

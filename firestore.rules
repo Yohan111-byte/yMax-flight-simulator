@@ -1,0 +1,308 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'yohanpk1605@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 80));
+    }
+
+    // Entity Validation Blueprints (No existing() or diff() inside)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'callsign', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'callsign', 'photoURL', 'role', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.callsign is string && data.callsign.size() >= 1 && data.callsign.size() <= 24 && data.callsign.matches('^[A-Za-z0-9\\-_ ]+$')
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.role is string && (data.role == 'pilot' || data.role == 'admin')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFlightSave(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'level', 'xp', 'rank', 'money', 'totalEarnings',
+          'totalFlightTimeSec', 'totalDistanceNm', 'totalLandings', 'bestLandingScore',
+          'ownedAircraft', 'activeAircraftId', 'completedMissionIds', 'unlockedAchievementIds',
+          'trainingBestScore', 'trainingsCompleted', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'level', 'xp', 'rank', 'money', 'totalEarnings',
+          'totalFlightTimeSec', 'totalDistanceNm', 'totalLandings', 'bestLandingScore',
+          'ownedAircraft', 'activeAircraftId', 'completedMissionIds', 'unlockedAchievementIds',
+          'trainingBestScore', 'trainingsCompleted', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.level is number && data.level >= 1 && data.level <= 999
+        && data.xp is number && data.xp >= 0 && data.xp <= 100000000
+        && data.rank is string && data.rank.size() >= 1 && data.rank.size() <= 64
+        && data.money is number && data.money >= 0 && data.money <= 100000000000
+        && data.totalEarnings is number && data.totalEarnings >= 0 && data.totalEarnings <= 100000000000
+        && data.totalFlightTimeSec is number && data.totalFlightTimeSec >= 0 && data.totalFlightTimeSec <= 1000000000
+        && data.totalDistanceNm is number && data.totalDistanceNm >= 0 && data.totalDistanceNm <= 100000000
+        && data.totalLandings is number && data.totalLandings >= 0 && data.totalLandings <= 1000000
+        && data.bestLandingScore is number && data.bestLandingScore >= 0 && data.bestLandingScore <= 100
+        && isValidStringList(data.ownedAircraft, 30)
+        && data.activeAircraftId is string && data.activeAircraftId.size() >= 1 && data.activeAircraftId.size() <= 48 && data.activeAircraftId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidStringList(data.completedMissionIds, 80)
+        && isValidStringList(data.unlockedAchievementIds, 80)
+        && data.trainingBestScore is number && data.trainingBestScore >= 0 && data.trainingBestScore <= 1000000
+        && data.trainingsCompleted is number && data.trainingsCompleted >= 0 && data.trainingsCompleted <= 100000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCarSave(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'ownedCars', 'activeCarId', 'totalMilesDriven',
+          'highestSpeedMph', 'missionsCompleted', 'policeEscapesCount',
+          'locationsVisited', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'ownedCars', 'activeCarId', 'totalMilesDriven',
+          'highestSpeedMph', 'missionsCompleted', 'policeEscapesCount',
+          'locationsVisited', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid)
+        && isValidStringList(data.ownedCars, 60)
+        && data.activeCarId is string && data.activeCarId.size() >= 1 && data.activeCarId.size() <= 64 && data.activeCarId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.totalMilesDriven is number && data.totalMilesDriven >= 0 && data.totalMilesDriven <= 100000000
+        && data.highestSpeedMph is number && data.highestSpeedMph >= 0 && data.highestSpeedMph <= 1000
+        && data.missionsCompleted is number && data.missionsCompleted >= 0 && data.missionsCompleted <= 1000000
+        && data.policeEscapesCount is number && data.policeEscapesCount >= 0 && data.policeEscapesCount <= 1000000
+        && isValidStringList(data.locationsVisited, 60)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMaglevSave(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'xp', 'level', 'unlockedTrains', 'selectedTrainId', 'selectedJourneyId',
+          'completedJourneysCount', 'totalDistanceKm', 'perfectStops', 'maxSpeedReachedKmh', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'xp', 'points', 'level', 'unlockedTrains', 'selectedTrainId', 'selectedJourneyId',
+          'completedJourneysCount', 'totalDistanceKm', 'perfectStops', 'maxSpeedReachedKmh', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.xp is number && data.xp >= 0 && data.xp <= 100000000
+        && (!('points' in data) || (data.points is number && data.points >= 0 && data.points <= 100000000))
+        && data.level is number && data.level >= 1 && data.level <= 999
+        && isValidStringList(data.unlockedTrains, 20)
+        && data.selectedTrainId is string && data.selectedTrainId.size() >= 1 && data.selectedTrainId.size() <= 48 && data.selectedTrainId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.selectedJourneyId is string && data.selectedJourneyId.size() >= 1 && data.selectedJourneyId.size() <= 48 && data.selectedJourneyId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.completedJourneysCount is number && data.completedJourneysCount >= 0 && data.completedJourneysCount <= 1000000
+        && data.totalDistanceKm is number && data.totalDistanceKm >= 0 && data.totalDistanceKm <= 100000000
+        && data.perfectStops is number && data.perfectStops >= 0 && data.perfectStops <= 1000000
+        && data.maxSpeedReachedKmh is number && data.maxSpeedReachedKmh >= 0 && data.maxSpeedReachedKmh <= 1000000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBusSave(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'money', 'xp', 'level', 'ownedBuses', 'selectedBusId', 'selectedRouteId',
+          'routesCompleted', 'totalDistanceKm', 'totalPassengersCarried', 'bestRouteScore', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'money', 'xp', 'level', 'ownedBuses', 'selectedBusId', 'selectedRouteId',
+          'routesCompleted', 'totalDistanceKm', 'totalPassengersCarried', 'bestRouteScore', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.money is number && data.money >= 0 && data.money <= 100000000
+        && data.xp is number && data.xp >= 0 && data.xp <= 100000000
+        && data.level is number && data.level >= 1 && data.level <= 999
+        && isValidStringList(data.ownedBuses, 20)
+        && data.selectedBusId is string && data.selectedBusId.size() >= 1 && data.selectedBusId.size() <= 48 && data.selectedBusId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.selectedRouteId is string && data.selectedRouteId.size() >= 1 && data.selectedRouteId.size() <= 48 && data.selectedRouteId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.routesCompleted is number && data.routesCompleted >= 0 && data.routesCompleted <= 1000000
+        && data.totalDistanceKm is number && data.totalDistanceKm >= 0 && data.totalDistanceKm <= 100000000
+        && data.totalPassengersCarried is number && data.totalPassengersCarried >= 0 && data.totalPassengersCarried <= 100000000
+        && data.bestRouteScore is number && data.bestRouteScore >= 0 && data.bestRouteScore <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    // Private User Profiles
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && (incoming().role == 'pilot' || isAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'callsign', 'photoURL', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+
+      // Subcollection: Flight Simulator Cloud Save (Master Gate verified via parent exists)
+      match /saves/flight {
+        allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidFlightSave(incoming(), userId)
+          && (isOwner(userId) || isAdmin())
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidFlightSave(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            isAdmin() ||
+            (
+              isOwner(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'level', 'xp', 'rank', 'money', 'totalEarnings',
+                'totalFlightTimeSec', 'totalDistanceNm', 'totalLandings', 'bestLandingScore',
+                'ownedAircraft', 'activeAircraftId', 'completedMissionIds', 'unlockedAchievementIds',
+                'trainingBestScore', 'trainingsCompleted', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if false;
+      }
+
+      // Subcollection: Car Simulator Cloud Save (Master Gate verified via parent exists)
+      match /saves/car {
+        allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidCarSave(incoming(), userId)
+          && (isOwner(userId) || isAdmin())
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidCarSave(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            isAdmin() ||
+            (
+              isOwner(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'ownedCars', 'activeCarId', 'totalMilesDriven',
+                'highestSpeedMph', 'missionsCompleted', 'policeEscapesCount',
+                'locationsVisited', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if false;
+      }
+
+      // Subcollection: MAGLEV 3D Train Simulator Cloud Save
+      match /saves/maglev {
+        allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidMaglevSave(incoming(), userId)
+          && (isOwner(userId) || isAdmin())
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidMaglevSave(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            isAdmin() ||
+            (
+              isOwner(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'xp', 'points', 'level', 'unlockedTrains', 'selectedTrainId', 'selectedJourneyId',
+                'completedJourneysCount', 'totalDistanceKm', 'perfectStops', 'maxSpeedReachedKmh', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if false;
+      }
+
+      // Subcollection: YMAX Bus Simulator Cloud Save
+      match /saves/bus {
+        allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidBusSave(incoming(), userId)
+          && (isOwner(userId) || isAdmin())
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidBusSave(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            isAdmin() ||
+            (
+              isOwner(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'money', 'xp', 'level', 'ownedBuses', 'selectedBusId', 'selectedRouteId',
+                'routesCompleted', 'totalDistanceKm', 'totalPassengersCarried', 'bestRouteScore', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if false;
+      }
+    }
+  }
+}

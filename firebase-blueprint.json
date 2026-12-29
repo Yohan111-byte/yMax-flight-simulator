@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated simulator player profile with private account metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name shown in the simulator HUD and profile card."
+        },
+        "callsign": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[A-Za-z0-9\\-_ ]+$",
+          "description": "Aviation/driving callsign."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional profile avatar URL from Google Auth."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["pilot", "admin"],
+          "description": "User access tier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": ["uid", "displayName", "callsign", "role", "createdAt", "updatedAt"]
+    },
+    "FlightSaveData": {
+      "title": "FlightSaveData",
+      "description": "Cloud-persisted Flight Simulator level, XP, wallet, owned fleet, and training progress.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "level": {
+          "type": "number",
+          "description": "Current Flight Simulator pilot level."
+        },
+        "xp": {
+          "type": "number",
+          "description": "Total pilot experience points."
+        },
+        "rank": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "money": {
+          "type": "number",
+          "description": "Current unified simulator wallet balance."
+        },
+        "totalEarnings": {
+          "type": "number"
+        },
+        "totalFlightTimeSec": {
+          "type": "number"
+        },
+        "totalDistanceNm": {
+          "type": "number"
+        },
+        "totalLandings": {
+          "type": "number"
+        },
+        "bestLandingScore": {
+          "type": "number"
+        },
+        "ownedAircraft": {
+          "type": "array",
+          "description": "List of unlocked aircraft IDs (max 30)."
+        },
+        "activeAircraftId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completedMissionIds": {
+          "type": "array",
+          "description": "Completed mission IDs (max 80)."
+        },
+        "unlockedAchievementIds": {
+          "type": "array",
+          "description": "Unlocked achievement IDs (max 80)."
+        },
+        "trainingBestScore": {
+          "type": "number"
+        },
+        "trainingsCompleted": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "level",
+        "xp",
+        "rank",
+        "money",
+        "totalEarnings",
+        "totalFlightTimeSec",
+        "totalDistanceNm",
+        "totalLandings",
+        "bestLandingScore",
+        "ownedAircraft",
+        "activeAircraftId",
+        "completedMissionIds",
+        "unlockedAchievementIds",
+        "trainingBestScore",
+        "trainingsCompleted",
+        "updatedAt"
+      ]
+    },
+    "CarSaveData": {
+      "title": "CarSaveData",
+      "description": "Cloud-persisted Car Simulator garage, owned vehicles, and driving statistics.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownedCars": {
+          "type": "array",
+          "description": "Owned vehicle IDs (max 60)."
+        },
+        "activeCarId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "totalMilesDriven": {
+          "type": "number"
+        },
+        "highestSpeedMph": {
+          "type": "number"
+        },
+        "missionsCompleted": {
+          "type": "number"
+        },
+        "policeEscapesCount": {
+          "type": "number"
+        },
+        "locationsVisited": {
+          "type": "array",
+          "description": "Visited real-world destination IDs (max 60)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "ownedCars",
+        "activeCarId",
+        "totalMilesDriven",
+        "highestSpeedMph",
+        "missionsCompleted",
+        "policeEscapesCount",
+        "locationsVisited",
+        "updatedAt"
+      ]
+    },
+    "MaglevSaveData": {
+      "title": "MaglevSaveData",
+      "description": "Cloud-persisted MAGLEV 3D Train Simulator level, XP, points, trains, and journey stats.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "xp": { "type": "number" },
+        "points": { "type": "number" },
+        "level": { "type": "number" },
+        "unlockedTrains": { "type": "array" },
+        "selectedTrainId": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "selectedJourneyId": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completedJourneysCount": { "type": "number" },
+        "totalDistanceKm": { "type": "number" },
+        "perfectStops": { "type": "number" },
+        "maxSpeedReachedKmh": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "xp",
+        "level",
+        "unlockedTrains",
+        "selectedTrainId",
+        "selectedJourneyId",
+        "completedJourneysCount",
+        "totalDistanceKm",
+        "perfectStops",
+        "maxSpeedReachedKmh",
+        "updatedAt"
+      ]
+    },
+    "BusSaveData": {
+      "title": "BusSaveData",
+      "description": "Cloud-persisted YMAX Bus Simulator treasury, XP, level, owned buses, and Seattle route stats.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "money": { "type": "number" },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "ownedBuses": { "type": "array" },
+        "selectedBusId": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "selectedRouteId": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "routesCompleted": { "type": "number" },
+        "totalDistanceKm": { "type": "number" },
+        "totalPassengersCarried": { "type": "number" },
+        "bestRouteScore": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "money",
+        "xp",
+        "level",
+        "ownedBuses",
+        "selectedBusId",
+        "selectedRouteId",
+        "routesCompleted",
+        "totalDistanceKm",
+        "totalPassengersCarried",
+        "bestRouteScore",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated user profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/saves/flight": {
+      "schema": { "$ref": "#/entities/FlightSaveData" },
+      "description": "User's cloud-saved Flight Simulator progression, level, XP, aircraft, and training stats."
+    },
+    "/users/{userId}/saves/car": {
+      "schema": { "$ref": "#/entities/CarSaveData" },
+      "description": "User's cloud-saved Car Simulator garage, active car, and driving statistics."
+    },
+    "/users/{userId}/saves/maglev": {
+      "schema": { "$ref": "#/entities/MaglevSaveData" },
+      "description": "User's cloud-saved MAGLEV 3D Train Simulator progression, trains, and routes."
+    },
+    "/users/{userId}/saves/bus": {
+      "schema": { "$ref": "#/entities/BusSaveData" },
+      "description": "User's cloud-saved YMAX Bus Simulator money, XP, fleet, and Seattle route statistics."
+    }
+  }
+}
+
